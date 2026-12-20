@@ -27,8 +27,8 @@
     "هوش مصنوعی"
   ],
   "reel": {
-    "label": "شوریل",
-    "title": "شوریل",
+    "label": "۰۰ — شوریل",
+    "title": "گزیده کارها",
     "video": "assets/showreel-web.mp4",
     "poster": "assets/poster-showreel.jpg"
   },
@@ -135,7 +135,6 @@
     "phone": "09183407386"
   },
   "footer": {
-    "text": "امیررضا صیدی | تهران",
-    "year": "۱۴۰۵"
+    "text": "امیررضا صیدی | تهران"
   }
 }

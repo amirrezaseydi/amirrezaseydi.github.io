@@ -157,6 +157,7 @@ const renderLb = () => {
     lbVideo.pause();
     lbVideo.hidden = true;
     lbVideo.removeAttribute('src');
+    lbVideo.load();
 
     lbImg.hidden = false;
     lbImg.style.opacity = '0';
@@ -171,6 +172,10 @@ const renderLb = () => {
 };
 
 const openLb = (item) => {
+  const reelVideo = $('#reelVideo');
+  if (reelVideo && !reelVideo.paused) reelVideo.pause();
+  $$('.work-btn video').forEach((v) => { if (!v.paused) v.pause(); });
+
   const list = visibleItems();
   const idx = list.indexOf(item);
   current = idx < 0 ? 0 : idx;
@@ -268,7 +273,10 @@ if (yearEl) yearEl.textContent = faDigits(jalaliYear());
   const frame = v.parentElement;
   v.controls = false;
   b.addEventListener('click', () => { v.controls = true; v.play().catch(() => {}); });
-  v.addEventListener('play', () => frame.classList.add('is-playing'));
+  v.addEventListener('play', () => {
+    frame.classList.add('is-playing');
+    $$('.work-btn video').forEach((cardV) => { if (!cardV.paused) cardV.pause(); });
+  });
   v.addEventListener('pause', () => { if (v.currentTime === 0) frame.classList.remove('is-playing'); });
 })();
 
@@ -284,7 +292,11 @@ if (yearEl) yearEl.textContent = faDigits(jalaliYear());
     const h = document.createElement('span');
     h.className = 'work-hover';
     h.setAttribute('aria-hidden', 'true');
-    h.innerHTML = `<span>${it.dataset.catLabel || ''}</span><i>مشاهده ←</i>`;
+    const catSpan = document.createElement('span');
+    catSpan.textContent = it.dataset.catLabel || '';
+    const viewLabel = document.createElement('i');
+    viewLabel.textContent = 'مشاهده ←';
+    h.append(catSpan, viewLabel);
     btn.appendChild(h);
   });
 
@@ -306,15 +318,33 @@ if (yearEl) yearEl.textContent = faDigits(jalaliYear());
   document.body.appendChild(c);
   document.body.classList.add('has-cursor');
 
-  let x = -100, y = -100, cx = x, cy = y;
-  window.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; c.classList.remove('is-hidden'); }, { passive: true });
-  document.addEventListener('pointerleave', () => c.classList.add('is-hidden'));
+  let x = -100, y = -100, cx = x, cy = y, rafId = 0;
   const loop = () => {
-    cx += (x - cx) * 0.2; cy += (y - cy) * 0.2;
+    cx += (x - cx) * 0.2;
+    cy += (y - cy) * 0.2;
+    if (Math.abs(x - cx) < 0.1 && Math.abs(y - cy) < 0.1) {
+      cx = x;
+      cy = y;
+      c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      rafId = 0;
+      return;
+    }
     c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   };
-  loop();
+  window.addEventListener('pointermove', (e) => {
+    x = e.clientX;
+    y = e.clientY;
+    if (c.classList.contains('is-hidden')) {
+      cx = x;
+      cy = y;
+      c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      c.classList.remove('is-hidden');
+      return;
+    }
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => c.classList.add('is-hidden'));
 
   const setState = (t) => {
     const media = t.closest('.work-btn, .reel-frame:not(.is-playing)');

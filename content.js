@@ -134,7 +134,7 @@
   const start = () => {
     document.documentElement.classList.remove('cms-wait');
     const s = document.createElement('script');
-    s.src = 'script.js?v=4';
+    s.src = 'script.js?v=5';
     document.body.appendChild(s);
   };
 
